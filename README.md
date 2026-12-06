@@ -2,6 +2,18 @@
 
 冬日手势相册是一款 Windows 桌面应用。它把本地照片放入带雪景、星尘和礼盒的三维圣诞树场景，支持鼠标和摄像头手势操作。
 
+[下载 Windows x64 便携版](https://github.com/Keithandjingyi/-/releases/latest)。完整解压后双击 `冬日相册.exe`。
+
+## 界面预览
+
+![展开后的冬日相册，照片和礼盒围绕发光的圣诞树](docs/screenshots/album-orbit.jpg)
+
+| 圣诞树 | 展开瞬间 |
+| --- | --- |
+| ![雪景中的圣诞树和彩灯](docs/screenshots/christmas-tree.jpg) | ![相框和礼盒随星尘飞出](docs/screenshots/album-opening.jpg) |
+
+截图中的示例照片来自 [Pexels](https://www.pexels.com/license/)。
+
 ## 使用方法
 
 1. 点击「选择照片文件夹」，读取 JPG、PNG 或 WebP 照片。可以选择是否包含子文件夹。
