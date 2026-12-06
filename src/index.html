@@ -1,0 +1,120 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="dark">
+  <title>冬日相册</title>
+  <link rel="stylesheet" href="./styles.css">
+  <script type="module" src="./app.js"></script>
+</head>
+<body>
+  <div class="shell">
+    <header class="toolbar">
+      <div class="brand">
+        <div class="brand-mark" aria-hidden="true">✧</div>
+        <div><h1>冬日相册</h1><p>隔空浏览本地照片</p></div>
+      </div>
+      <div class="toolbar-actions">
+        <button id="camera-toggle" class="button" type="button" aria-pressed="false">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="6" width="13" height="12" rx="2"/><path d="m16 10 5-3v10l-5-3"/></svg>
+          <span id="camera-toggle-label">开启摄像头</span>
+        </button>
+        <button id="choose-folder" class="button primary" type="button">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 8a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2Z"/></svg>
+          选择照片文件夹
+        </button>
+      </div>
+    </header>
+
+    <main class="workspace">
+      <section class="stage" id="stage" aria-label="照片场景">
+        <div id="scene" class="scene" tabindex="0" aria-label="照片相框，使用方向键选择，回车查看"></div>
+        <div class="stage-top">
+          <div class="collection">
+            <div id="folder-name" class="collection-name">相册</div>
+            <div id="photo-count" class="collection-count" aria-live="polite">尚未选择照片文件夹</div>
+          </div>
+          <div class="scene-switch" role="group" aria-label="场景">
+            <button id="tree-mode" type="button" aria-pressed="true">圣诞树</button>
+            <button id="photo-mode" type="button" aria-pressed="false" disabled>看照片</button>
+          </div>
+        </div>
+        <div class="stage-bottom">
+          <p id="stage-message" class="stage-message" role="status"></p>
+          <div id="pagination" class="pagination" role="group" aria-label="照片分页" hidden>
+            <button id="previous-page" type="button" aria-label="上一页">‹</button>
+            <span id="page-count" aria-live="polite"></span>
+            <button id="next-page" type="button" aria-label="下一页">›</button>
+          </div>
+        </div>
+      </section>
+
+      <aside class="sidebar" aria-label="相册设置与操作">
+        <section class="panel music" aria-labelledby="music-heading">
+          <div class="panel-head">
+            <h2 id="music-heading">背景音乐</h2>
+          </div>
+          <div class="music-actions">
+            <button id="load-music" class="button" type="button">
+              <span aria-hidden="true">♫</span> 加载音乐
+            </button>
+            <button id="toggle-music" class="button" type="button" disabled>播放</button>
+          </div>
+          <input id="music-file" type="file" accept="audio/*,.mp3,.m4a,.aac,.wav,.ogg,.opus,.flac" hidden>
+          <p id="music-name" class="music-name">未加载音乐</p>
+          <p id="music-status" class="music-status" role="status"></p>
+          <div id="music-player" hidden></div>
+        </section>
+
+        <section class="panel gestures">
+          <div class="panel-head">
+            <h2>手势控制</h2>
+            <span id="camera-state" class="status" role="status"><span class="status-dot"></span><span id="camera-state-label">待开启</span></span>
+          </div>
+          <div id="camera-preview" class="camera-preview" hidden>
+            <video id="camera-video" muted playsinline aria-label="镜像摄像头预览"></video>
+          </div>
+          <p id="camera-message" class="camera-message" role="status">开启摄像头后，把一只手放在镜头前。</p>
+          <dl class="gesture-list">
+            <div><span class="gesture-icon" aria-hidden="true">✋</span><dt>张开手掌</dt><dd>展开相框</dd></div>
+            <div><span class="gesture-icon" aria-hidden="true">↔</span><dt>手掌左拨 / 右拨</dt><dd>下页 / 上页</dd></div>
+            <div><span class="gesture-icon" aria-hidden="true">☝</span><dt>移动食指</dt><dd>指向相框</dd></div>
+            <div><span class="gesture-icon" aria-hidden="true">🤏</span><dt>捏合 / 松开</dt><dd>放大 / 归位</dd></div>
+            <div><span class="gesture-icon" aria-hidden="true">✊</span><dt>握拳</dt><dd>聚回圣诞树</dd></div>
+          </dl>
+        </section>
+
+        <section class="panel library">
+          <div class="panel-head">
+            <h2>照片目录</h2>
+            <button id="refresh-folder" class="icon-button" type="button" aria-label="重新读取文件夹" title="重新读取文件夹" disabled>
+              <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 11a8 8 0 1 0-2 6M20 5v6h-6"/></svg>
+            </button>
+          </div>
+          <p id="folder-path" class="folder-path">选择电脑上的文件夹</p>
+          <label class="checkbox"><input id="subfolders" type="checkbox" disabled>包含子文件夹</label>
+        </section>
+
+        <div class="sidebar-footer">
+          <p>也可用鼠标点击相框。</p>
+          <p>照片和摄像头画面在本机处理。</p>
+        </div>
+      </aside>
+    </main>
+  </div>
+
+  <div id="air-pointer" class="air-pointer" aria-hidden="true" hidden></div>
+
+  <dialog id="photo-dialog" class="photo-dialog" aria-labelledby="photo-title">
+    <div class="photo-card">
+      <button id="close-photo" class="icon-button close-photo" type="button" aria-label="关闭照片">×</button>
+      <div class="photo-view">
+        <img id="preview-image" alt="">
+        <p id="preview-error" role="status" hidden>无法打开这张照片。</p>
+      </div>
+      <h2 id="photo-title"></h2>
+    </div>
+  </dialog>
+</body>
+</html>
